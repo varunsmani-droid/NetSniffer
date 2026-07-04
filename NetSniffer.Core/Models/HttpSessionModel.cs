@@ -40,6 +40,9 @@ public class HttpSessionModel
 
     public string? ResponseBody { get; set; }
 
+    // WebSocket messages associated with this session (if any)
+    public ObservableCollection<WebSocketMessageModel> Messages { get; } = new();
+
     /// <summary>True while the response has not yet completed.</summary>
     public bool IsInProgress { get; set; } = true;
 

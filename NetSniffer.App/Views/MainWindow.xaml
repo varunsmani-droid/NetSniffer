@@ -16,10 +16,15 @@
             <Button Content="▶ Start" Command="{Binding StartCaptureCommand}" Padding="8,2" Margin="2"/>
             <Button Content="■ Stop" Command="{Binding StopCaptureCommand}" Padding="8,2" Margin="2"/>
             <Button Content="Clear" Command="{Binding ClearSessionsCommand}" Padding="8,2" Margin="2"/>
+            <Button Content="WS Log" Command="{Binding OpenWebSocketLogCommand}" Padding="8,2" Margin="2"/>
             <Separator/>
             <TextBlock Text="Port:" VerticalAlignment="Center" Margin="4,0"/>
             <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding IsCapturing, Converter={StaticResource InverseBool}}" />
             <CheckBox Content="Decrypt HTTPS" IsChecked="{Binding DecryptHttps}" VerticalAlignment="Center" Margin="10,0" IsEnabled="{Binding IsCapturing, Converter={StaticResource InverseBool}}"/>
+            <CheckBox Content="Include WebSockets" IsChecked="{Binding IncludeWebSockets}" VerticalAlignment="Center" Margin="10,0" IsEnabled="{Binding IsCapturing, Converter={StaticResource InverseBool}}"/>
+            <CheckBox Content="Only WebSockets" IsChecked="{Binding OnlyWebSockets}" VerticalAlignment="Center" Margin="6,0" IsEnabled="{Binding IsCapturing, Converter={StaticResource InverseBool}}" ToolTip="When enabled, only WebSocket sessions will be captured."/>
+            <TextBlock Text="URL Filter:" VerticalAlignment="Center" Margin="8,0"/>
+            <TextBox Text="{Binding UrlFilter, UpdateSourceTrigger=PropertyChanged}" Width="240" VerticalAlignment="Center" IsEnabled="{Binding IsCapturing, Converter={StaticResource InverseBool}}" ToolTip="Regex used to match request URL (case-insensitive). Leave empty to disable."/>
         </ToolBar>
 
         <!-- Status bar -->
@@ -62,6 +67,40 @@
             <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="#DDD"/>
 
             <TabControl Grid.Row="2">
+                <TabItem Header="Messages">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="7*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid ItemsSource="{Binding SelectedSession.Messages}"
+                                  SelectedItem="{Binding SelectedSession.SelectedMessage}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" Grid.Column="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" Width="150" />
+                                <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="60" />
+                                <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
+                                <DataGridTextColumn Header="Channel" Binding="{Binding Channel}" Width="180" />
+                                <DataGridTextColumn Header="Event" Binding="{Binding EventType}" Width="180" />
+                                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#DDD"/>
+
+                        <DockPanel Grid.Column="2">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="4">
+                                <TextBlock Text="View:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <RadioButton Content="Pretty JSON" IsChecked="{Binding SelectedSession.ShowHex, Converter={StaticResource InverseBool}, Mode=TwoWay}" Margin="0,0,8,0"/>
+                                <RadioButton Content="Hex" IsChecked="{Binding SelectedSession.ShowHex, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <TextBox Text="{Binding SelectedSession.SelectedMessageText, Mode=OneWay}" FontFamily="Consolas" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" IsReadOnly="True" Margin="4"/>
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
                 <TabItem Header="Request Headers">
                     <DataGrid ItemsSource="{Binding SelectedSession.Model.RequestHeaders}"
                               AutoGenerateColumns="False" IsReadOnly="True">

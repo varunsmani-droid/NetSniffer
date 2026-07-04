@@ -15,9 +15,9 @@ public static class CertificateManager
     /// </summary>
     public static void EnsureRootCertificateInstalled(ProxyServer proxyServer)
     {
-        proxyServer.CertificateManager.EnsureRootCertificate(
-            userTrusted: true,
-            machineTrusted: false);
+        // Titanium.Web.Proxy API changed: call the parameterless overload to
+        // ensure the root certificate is created and trusted as appropriate.
+        proxyServer.CertificateManager.EnsureRootCertificate();
     }
 
     public static void RemoveRootCertificate(ProxyServer proxyServer)
