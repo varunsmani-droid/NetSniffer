@@ -57,6 +57,59 @@ public class WebSocketMessageModel
     public string Channel { get; set; } = string.Empty;
     public string EventType { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Flattened view of the top-level JSON keys/values (one level deep), so the grid can show
+    /// e.g. "channel: lucky-jet-96-5, pub: {...}" without needing the full pretty-printed body.
+    /// Falls back to the raw text (truncated) for non-JSON or binary payloads.
+    /// </summary>
+    public string DataSummary
+    {
+        get
+        {
+            var txt = Text;
+            if (string.IsNullOrWhiteSpace(txt)) return IsBinary ? $"(binary, {Size} bytes)" : string.Empty;
+
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(txt);
+                var root = doc.RootElement;
+
+                if (root.ValueKind == System.Text.Json.JsonValueKind.Object)
+                {
+                    var parts = new List<string>();
+                    foreach (var prop in root.EnumerateObject())
+                    {
+                        parts.Add($"{prop.Name}: {FormatValue(prop.Value)}");
+                    }
+                    var joined = string.Join(", ", parts);
+                    return joined.Length <= 200 ? joined : joined.Substring(0, 200) + "...";
+                }
+
+                if (root.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    return $"[array, {root.GetArrayLength()} item(s)]";
+                }
+
+                return FormatValue(root);
+            }
+            catch
+            {
+                return txt.Length <= 200 ? txt : txt.Substring(0, 200) + "...";
+            }
+        }
+    }
+
+    private static string FormatValue(System.Text.Json.JsonElement value)
+    {
+        return value.ValueKind switch
+        {
+            System.Text.Json.JsonValueKind.Object => "{...}",
+            System.Text.Json.JsonValueKind.Array => $"[{value.GetArrayLength()}]",
+            System.Text.Json.JsonValueKind.String => value.GetString() ?? string.Empty,
+            _ => value.GetRawText()
+        };
+    }
+
     public string Summary
     {
         get

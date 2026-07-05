@@ -75,18 +75,28 @@
                             <ColumnDefinition Width="7*"/>
                         </Grid.ColumnDefinitions>
 
-                        <DataGrid ItemsSource="{Binding SelectedSession.Messages}"
-                                  SelectedItem="{Binding SelectedSession.SelectedMessage}"
-                                  AutoGenerateColumns="False" IsReadOnly="True" Grid.Column="0">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" Width="150" />
-                                <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="60" />
-                                <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
-                                <DataGridTextColumn Header="Channel" Binding="{Binding Channel}" Width="180" />
-                                <DataGridTextColumn Header="Event" Binding="{Binding EventType}" Width="180" />
-                                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <DockPanel Grid.Column="0" LastChildFill="True">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="4">
+                                <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding SelectedSession.MessageFilter, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="220" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <DataGrid x:Name="WsMessagesGrid"
+                                      ItemsSource="{Binding SelectedSession.FilteredMessages}"
+                                      SelectedItem="{Binding SelectedSession.SelectedMessage}"
+                                      AutoGenerateColumns="False" IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" Width="150" />
+                                    <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="60" />
+                                    <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
+                                    <DataGridTextColumn Header="Channel" Binding="{Binding Channel}" Width="180" />
+                                    <DataGridTextColumn Header="Event" Binding="{Binding EventType}" Width="180" />
+                                    <DataGridTextColumn Header="Data" Binding="{Binding DataSummary}" Width="260" />
+                                    <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
 
                         <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#DDD"/>
 

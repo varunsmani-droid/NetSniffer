@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using NetSniffer.Core.Models;
-using CommunityToolkit.Mvvm.ComponentModel;
+using System.ComponentModel;
+using System.Windows.Data;
 
 namespace NetSniffer.App.ViewModels;
 
@@ -20,6 +21,37 @@ public partial class SessionViewModel : ObservableObject
 
     // Expose WebSocket messages for the UI
     public System.Collections.ObjectModel.ObservableCollection<NetSniffer.Core.Models.WebSocketMessageModel> Messages => Model.Messages;
+
+    // Live-filtered view of Messages bound to the DataGrid, so filtering never mutates the
+    // underlying collection (new frames keep arriving into Messages regardless of the filter).
+    private readonly ICollectionView _filteredMessages;
+    public ICollectionView FilteredMessages => _filteredMessages;
+
+    [ObservableProperty]
+    private string _messageFilter = string.Empty;
+
+    partial void OnMessageFilterChanged(string value)
+    {
+        _filteredMessages.Refresh();
+    }
+
+    private bool FilterMessage(object obj)
+    {
+        if (string.IsNullOrWhiteSpace(MessageFilter)) return true;
+        if (obj is not WebSocketMessageModel msg) return true;
+
+        var needle = MessageFilter;
+        return Contains(msg.Channel, needle)
+            || Contains(msg.EventType, needle)
+            || Contains(msg.DataSummary, needle)
+            || Contains(msg.Text, needle)
+            || Contains(msg.Direction, needle);
+    }
+
+    private static bool Contains(string? haystack, string needle)
+    {
+        return !string.IsNullOrEmpty(haystack) && haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedMessageText))]
@@ -56,6 +88,8 @@ public partial class SessionViewModel : ObservableObject
     public SessionViewModel(HttpSessionModel model)
     {
         Model = model;
+        _filteredMessages = CollectionViewSource.GetDefaultView(Messages);
+        _filteredMessages.Filter = FilterMessage;
         Refresh();
     }
 
